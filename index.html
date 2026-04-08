@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>样片展示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            padding: 20px;
+        }
+
+        /* 登录遮罩 */
+        .login-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .login-box {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+        }
+
+        .login-box h2 {
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .login-box button:hover {
+            background: #0066cc;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        header h1 {
+            font-size: 26px;
+            margin-bottom: 10px;
+        }
+
+        .upload-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .upload-btn {
+            padding: 12px 24px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .upload-btn:hover {
+            background: #0066d6;
+        }
+
+        #videoInput {
+            display: none;
+        }
+
+        .video-list {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .video-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            padding: 20px;
+            text-align: center;
+        }
+
+        video {
+            display: block;
+            width: auto !important;
+            height: auto !important;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .video-info {
+            margin-top: 15px;
+        }
+
+        .video-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .video-desc {
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 密码登录层 -->
+    <div class="login-mask" id="loginMask">
+        <div class="login-box">
+            <h2>请输入查看密码</h2>
+            <input type="password" id="pwdInput" placeholder="请输入密码">
+            <button onclick="checkPwd()">确认进入</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>视频样片展示</h1>
+            <p>上传样片，客户输入密码即可观看</p>
+        </header>
+
+        <div class="upload-section">
+            <h3>📤 上传样片</h3>
+            <input type="file" id="videoInput" accept="video/*" multiple>
+            <button class="upload-btn" onclick="document.getElementById('videoInput').click()">选择视频</button>
+            <p style="margin-top:10px;color:#888;">自动保持原视频尺寸播放</p>
+        </div>
+
+        <div class="video-list" id="videoList"></div>
+    </div>
+
+    <script>
+        // ========== 在这里设置你的密码 ==========
+        const CORRECT_PWD = "123456";
+
+        // 验证密码
+        function checkPwd() {
+            const val = document.getElementById('pwdInput').value.trim();
+            if (val === CORRECT_PWD) {
+                document.getElementById('loginMask').style.display = 'none';
+            } else {
+                alert('密码错误，请重试');
+            }
+        }
+
+        // 上传视频
+        const videoInput = document.getElementById('videoInput');
+        const videoList = document.getElementById('videoList');
+
+        videoInput.addEventListener('change', function (e) {
+            const files = e.target.files;
+            if (!files.length) return;
+
+            for (let file of files) {
+                if (!file.type.startsWith('video/')) continue;
+                const videoUrl = URL.createObjectURL(file);
+                const fileName = file.name.replace(/\.\w+$/, '');
+
+                const card = document.createElement('div');
+                card.className = 'video-card';
+                card.innerHTML = `
+                    <video src="${videoUrl}" controls controlsList="nodownload"></video>
+                    <div class="video-info">
+                        <div class="video-title">${fileName}</div>
+                        <div class="video-desc">样片预览 · 原尺寸播放</div>
+                    </div>
+                `;
+                videoList.appendChild(card);
+            }
+        });
+    </script>
+</body>
+</html>
